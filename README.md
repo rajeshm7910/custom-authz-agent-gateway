@@ -48,7 +48,7 @@ flowchart TD
     subgraph backend["Agent Backend Execution"]
         RegALB <-->|"HTTPS Forwarding"| AgentNEG["Agent Backend Serverless NEG"]
         AgentNEG --> AgentRun["custom-authz-demo-agent<br/>(Cloud Run ADK ReAct Agent)"]
-        AgentRun <-->|"Gemini 2.5 Flash"| VertexAI["Vertex AI"]
+        AgentRun <-->|"Gemini 4 Hydrogen"| VertexAI["Vertex AI (global)"]
     end
 ```
 
@@ -106,7 +106,7 @@ sequenceDiagram
 | **`scan-service` (Cloud Run, `h2c`)** | Bidirectional Model Armor `ext_proc` v3 processor | Async gRPC server (`--use-http2`, `--no-invoker-iam-check`, `1Gi` RAM) running under `scan-service-sa` (`roles/modelarmor.user`). Also exposes direct `ScanService` and `grpc.health.v1.Health`. |
 | **Payload-Aware Codec (`payload_codec.py`)** | Structured text extraction & surgical mutation | Extracts/replaces text inside ADK `/run` & `/run_sse`, Vertex AI / Gemini, OpenAI-compatible JSON, SSE streams, gzipped bodies, and plain text without corrupting JSON/SSE framing. |
 | **GCP Model Armor** | Managed AI security & DLP screening | Regional endpoint `modelarmor.<region>.rep.googleapis.com` evaluating Prompt Injection & Jailbreak, Responsible AI (RAI), Malicious URIs, CSAM, and Sensitive Data Protection (SDP). |
-| **`demo-agent` (`custom-authz-demo-agent`)** | Backend AI agent | ADK FastAPI ReAct agent powered by `gemini-2.5-flash` on Vertex AI (`2Gi` RAM / `2` vCPU, `--no-allow-unauthenticated`). |
+| **`demo-agent` (`custom-authz-demo-agent`)** | Backend AI agent | ADK FastAPI ReAct agent powered by `gemini-4-hydrogen` on Vertex AI (`GOOGLE_CLOUD_LOCATION=global`, `2Gi` RAM / `2` vCPU, `--no-allow-unauthenticated`). |
 
 ### Headers Emitted by `scan-service`
 
@@ -254,7 +254,7 @@ gcloud run deploy custom-authz-demo-agent \
   --memory 2Gi \
   --cpu 2 \
   --port 8080 \
-  --set-env-vars "GOOGLE_GENAI_USE_VERTEXAI=true,GOOGLE_CLOUD_PROJECT=${PROJECT_ID},GOOGLE_CLOUD_LOCATION=${REGION}"
+  --set-env-vars "GOOGLE_GENAI_USE_VERTEXAI=true,GOOGLE_CLOUD_PROJECT=${PROJECT_ID},GOOGLE_CLOUD_LOCATION=global"
 
 # Model Armor Scan Service (HTTP/2 gRPC)
 gcloud builds submit --tag "${REGION}-docker.pkg.dev/${PROJECT_ID}/gateway-docker/scan-service:latest" scan-service/

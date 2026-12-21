@@ -83,7 +83,7 @@ if [ -z "$AGENT_READY_REV" ]; then
     --memory 2Gi \
     --cpu 2 \
     --port 8080 \
-    --set-env-vars "GOOGLE_GENAI_USE_VERTEXAI=true,GOOGLE_CLOUD_PROJECT=${PROJECT_ID},GOOGLE_CLOUD_LOCATION=${REGION}" \
+    --set-env-vars "GOOGLE_GENAI_USE_VERTEXAI=true,GOOGLE_CLOUD_PROJECT=${PROJECT_ID},GOOGLE_CLOUD_LOCATION=global" \
     --project "$PROJECT_ID"
 else
   echo "--> Agent service '$AGENT_SERVICE_NAME' is already deployed."
