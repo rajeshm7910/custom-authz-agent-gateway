@@ -1,0 +1,21 @@
+# GCP Service Extensions LB Traffic Extension resource definition for scan-service
+# Intercepts request and response headers/bodies for GCP Model Armor sanitization.
+name: projects/${PROJECT_ID}/locations/${LOCATION}/lbTrafficExtensions/scan-service-extension
+loadBalancingScheme: EXTERNAL_MANAGED
+forwardingRules:
+  - https://www.googleapis.com/compute/v1/projects/${PROJECT_ID}/regions/${LOCATION}/forwardingRules/${FORWARDING_RULE_NAME}
+extensionChains:
+  - name: "model-armor-scan-chain"
+    matchCondition:
+      celExpression: "true"
+    extensions:
+      - name: "scan-service-proc"
+        authority: "${SERVICE_HOST}"
+        service: "https://www.googleapis.com/compute/v1/projects/${PROJECT_ID}/regions/${LOCATION}/backendServices/${BACKEND_SERVICE_NAME}"
+        timeout: 2.0s
+        failOpen: false
+        supportedEvents:
+          - REQUEST_HEADERS
+          - REQUEST_BODY
+          - RESPONSE_HEADERS
+          - RESPONSE_BODY

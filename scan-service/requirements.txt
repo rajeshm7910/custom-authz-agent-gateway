@@ -1,0 +1,7 @@
+grpcio>=1.62.0
+grpcio-tools>=1.62.0
+grpcio-health-checking>=1.62.0
+protobuf>=4.25.0
+google-cloud-modelarmor>=0.1.0
+pytest>=8.0.0
+pytest-asyncio>=0.23.0

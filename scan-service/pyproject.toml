@@ -1,0 +1,26 @@
+[project]
+name = "scan-service"
+version = "0.2.0"
+description = "GCP Model Armor Request & Response Sanitization Service (Envoy ext_proc & gRPC)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "grpcio>=1.62.0",
+    "grpcio-tools>=1.62.0",
+    "grpcio-health-checking>=1.62.0",
+    "protobuf>=4.25.0",
+    "google-cloud-modelarmor>=0.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pyright]
+extraPaths = ["src", "src/generated"]

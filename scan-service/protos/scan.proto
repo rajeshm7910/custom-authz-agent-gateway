@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package scan;
+
+// Direct gRPC service for testing and programmatic Model Armor prompt/response sanitization.
+service ScanService {
+  // Sanitize an incoming user prompt with GCP Model Armor.
+  rpc ScanPrompt (ScanRequest) returns (ScanReply) {}
+
+  // Sanitize an outgoing model/agent response with GCP Model Armor.
+  rpc ScanResponse (ScanRequest) returns (ScanReply) {}
+}
+
+message ScanRequest {
+  // Raw text or JSON payload to inspect.
+  string text = 1;
+
+  // Optional Model Armor template override (template ID or full resource name).
+  string template_name = 2;
+}
+
+message ScanReply {
+  // True if traffic is permitted to continue (clean, redacted, or audit mode).
+  bool allowed = 1;
+
+  // True if Model Armor reported FilterMatchState.MATCH_FOUND.
+  bool match_found = 2;
+
+  // Effective action taken: ALLOW, REDACT, BLOCK, or AUDIT.
+  string action = 3;
+
+  // Original text if clean, de-identified/redacted text if mutated, or empty if blocked.
+  string sanitized_text = 4;
+
+  // Matched Model Armor filter names / info types (e.g., "pi_and_jailbreak", "sdp:US_SOCIAL_SECURITY_NUMBER").
+  repeated string matched_filters = 5;
+
+  // Human-readable explanation of the verdict.
+  string reason = 6;
+
+  // Full Model Armor template resource name evaluated.
+  string template_name = 7;
+
+  // Model Armor call latency in milliseconds.
+  double latency_ms = 8;
+}
