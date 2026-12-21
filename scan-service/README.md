@@ -7,11 +7,11 @@
 ## Architecture
 
 ```mermaid
-graph LR
-    Client["Client"] -->|HTTPS| ALB["GCP Application Load Balancer<br/>(Global or Regional)"]
-    ALB <-->|gRPC ext_proc v3<br/>REQ + RESP Headers/Body| Scan["scan-service (Cloud Run, h2c)"]
-    Scan -->|sanitize_user_prompt<br/>sanitize_model_response| MA["GCP Model Armor<br/>modelarmor.&lt;region&gt;.rep.googleapis.com"]
-    ALB <-->|HTTPS| Agent["Backend AI Agent / LLM"]
+flowchart LR
+    Client["Client"] -->|"HTTPS"| ALB["GCP Application Load Balancer<br/>(Global or Regional)"]
+    ALB <-->|"gRPC ext_proc v3<br/>REQ + RESP Headers/Body"| Scan["scan-service (Cloud Run, h2c)"]
+    Scan -->|"sanitize_user_prompt<br/>sanitize_model_response"| MA["GCP Model Armor<br/>modelarmor.{region}.rep.googleapis.com"]
+    ALB <-->|"HTTPS"| Agent["Backend AI Agent / LLM"]
 ```
 
 ### Capabilities

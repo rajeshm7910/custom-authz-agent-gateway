@@ -31,24 +31,24 @@ A reference implementation for securing AI agents hosted on **Google Cloud Run**
 ### System Topology
 
 ```mermaid
-graph TD
-    Client["Client / Application"] -->|HTTPS (Port 443)| RegALB["Regional External ALB<br/>(EXTERNAL_MANAGED)"]
+flowchart TD
+    Client["Client / Application"] -->|"HTTPS - Port 443"| RegALB["Regional External ALB<br/>(EXTERNAL_MANAGED)"]
 
-    subgraph "Regional Envoy Ingress (VPC)"
+    subgraph ingress["Regional Envoy Ingress (VPC)"]
         RegALB --> ProxySubnet["Proxy-Only Subnet<br/>(REGIONAL_MANAGED_PROXY)"]
         RegALB --> RegUrlMap["Regional URL Map &<br/>Target HTTPS Proxy"]
     end
 
-    subgraph "Bidirectional Model Armor Service Extension"
-        RegALB <-->|gRPC ext_proc v3 (HTTP/2)<br/>REQUEST & RESPONSE Headers/Body| ScanNEG["Scan Service Serverless NEG"]
+    subgraph extension["Bidirectional Model Armor Service Extension"]
+        RegALB <-->|"gRPC ext_proc v3 over HTTP/2<br/>REQUEST & RESPONSE Headers/Body"| ScanNEG["Scan Service Serverless NEG"]
         ScanNEG --> ScanRun["scan-service<br/>(Cloud Run, h2c, --no-invoker-iam-check)"]
-        ScanRun <-->|sanitize_user_prompt<br/>sanitize_model_response| ModelArmor["GCP Model Armor<br/>modelarmor.&lt;region&gt;.rep.googleapis.com"]
+        ScanRun <-->|"sanitize_user_prompt<br/>sanitize_model_response"| ModelArmor["GCP Model Armor<br/>modelarmor.{region}.rep.googleapis.com"]
     end
 
-    subgraph "Agent Backend Execution"
-        RegALB <-->|HTTPS Forwarding| AgentNEG["Agent Backend Serverless NEG"]
+    subgraph backend["Agent Backend Execution"]
+        RegALB <-->|"HTTPS Forwarding"| AgentNEG["Agent Backend Serverless NEG"]
         AgentNEG --> AgentRun["custom-authz-demo-agent<br/>(Cloud Run ADK ReAct Agent)"]
-        AgentRun <-->|Gemini 2.5 Flash| VertexAI["Vertex AI"]
+        AgentRun <-->|"Gemini 2.5 Flash"| VertexAI["Vertex AI"]
     end
 ```
 
@@ -72,7 +72,7 @@ sequenceDiagram
     Scan->>MA: sanitize_user_prompt(template, extracted prompt text)
     MA-->>Scan: SanitizationResult (filter_match_state, filter_results)
 
-    alt Violation matched & ACTION_ON_REQUEST_MATCH=block
+    alt Violation matched and ACTION_ON_REQUEST_MATCH=block
         Scan-->>ALB: ImmediateResponse (HTTP 403 JSON + x-model-armor-verdict: BLOCKED)
         ALB-->>Client: HTTP 403 Forbidden (agent never invoked)
     else Allowed (or SDP-redacted)
@@ -87,7 +87,7 @@ sequenceDiagram
         Scan->>MA: sanitize_model_response(template, extracted response text)
         MA-->>Scan: SanitizationResult (filter_match_state, SDP deidentify_result)
 
-        alt Violation matched & ACTION_ON_RESPONSE_MATCH=redact (default)
+        alt Violation matched and ACTION_ON_RESPONSE_MATCH=redact (default)
             Scan-->>ALB: BodyMutation (SDP de-identified text or safe redaction message)<br/>+ x-model-armor-response-verdict: REDACTED
             ALB-->>Client: HTTP 200 (valid JSON/SSE with sanitized text)
         else Clean response
